@@ -1,74 +1,91 @@
 # Advent of Code
 
-Rust solutions for 2020, 2021, 2022, 2023, and 2026 in one Cargo workspace.
-All original Git histories are preserved.
+My solutions to Advent of Code puzzles, in Rust.
 
-## Run a puzzle
+You'll need a stable Rust toolchain with Cargo. Run the commands below from the
+repository root or any year directory.
 
-Install a stable Rust toolchain, open a terminal in this repository, and run:
+## Run a day
+
+```shell
+cargo aoc <year> <day>
+```
+
+where `<year>` is the year and `<day>` is the day e.g. to run day 2 of 2023:
 
 ```shell
 cargo aoc 2023 2
-cargo aoc 2023 02 --release
-cargo aoc list
-cargo aoc list 2021
-cargo aoc --help
 ```
 
-The launcher works from the repository root or any subdirectory and requires
-no separately installed scripts or tools. Builds use the debug profile unless
-`--release` is supplied. The first build may download dependencies from crates.io.
+Add `--release` for an optimized build:
 
-Each puzzle embeds its year's `input/day_N.txt` at compile time and retains its
-original output format. Editing an input triggers recompilation on the next run.
-The launcher runs the existing executable, including whichever parts it implements.
+```shell
+cargo aoc 2023 2 --release
+```
 
-`list` shows every existing binary in numeric order. Some are unfinished templates
-with empty inputs and may print nothing; listing does not imply a completed
-solution. Unknown years or missing days produce an error with available choices.
-Child output and failure status are passed through.
+Puzzle inputs are in `years/<year>/input/day_<day>.txt`. Edit the input file and
+run the command again to use a different input.
 
-## Test and build
+To list available days for all years or a particular year:
+
+```shell
+cargo aoc list
+cargo aoc list 2023
+```
+
+Some days are unfinished and won't print a result. Use `cargo aoc --help` for
+all options.
+
+## Run tests
+
+To test a day or all days in a year:
 
 ```shell
 cargo aoc test 2023 2
 cargo aoc test 2023
-cargo aoc test 2023 2 --release
+```
+
+To test or build all years, run from the repository root:
+
+```shell
 cargo test --workspace --all-targets --locked
 cargo build --workspace --locked
 ```
 
-Standard Cargo commands also work:
+You can also run a day directly with Cargo:
 
 ```shell
 cargo run -p advent_of_code_2023 --bin aoc_2023_day_2
 cargo test -p advent_of_code_2023 --bin aoc_2023_day_2
 ```
 
-All packages share the root `Cargo.lock` and `target` directory. Binary names
-include the year so workspace builds produce distinct executables.
+## Add a day
 
-## Add a day or year
-
-For a new day, add a binary and its input using this layout:
+Create a source file and its input under the year directory. For example, to add
+day 7 of 2020:
 
 ```text
-years/2023/src/bin/aoc_2023_day_3.rs
-years/2023/input/day_3.txt
+years/2020/src/bin/aoc_2020_day_7.rs
+years/2020/input/day_7.txt
 ```
 
-Use unpadded day numbers in filenames and four-digit years. Days 1 through 25
-are supported. The binary can embed its input using:
+Use a four-digit year and a day number from 1 to 25, without leading zeros in
+filenames. Read the input in the source file with:
 
 ```rust
-const INPUT: &str = include_str!("../../input/day_3.txt");
+const INPUT: &str = include_str!("../../input/day_7.txt");
 
 fn main() {
     println!("{INPUT}");
 }
 ```
 
-For a new year, create a directory under `years`, with a `Cargo.toml` such as:
+Replace `main` with your solution, then run it with `cargo aoc 2020 7`.
+
+## Add a year
+
+Create `years/<year>/Cargo.toml`, using `advent_of_code_<year>` as the package
+name. For example, for 2027:
 
 ```toml
 [package]
@@ -76,40 +93,8 @@ name = "advent_of_code_2027"
 version = "0.1.0"
 edition = "2021"
 publish = false
-
-[dependencies]
 ```
 
-Then add at least one binary and its input using the same layout. The workspace's
-`years/*` membership and launcher discovery include the new year automatically.
-No runner code or per-day registration needs changing. Run Cargo once to update
-the shared lockfile, then commit it with the new year. Do not create a nested
-Git repository.
-
-## Layout and history
-
-- `years/<YEAR>`: each year's manifest, solutions, inputs, README, and license.
-- `tools/aoc`: the Rust launcher and its tests.
-- `.cargo/config.toml`: the `cargo aoc` alias.
-
-Each source repository was imported with an unsquashed Git subtree merge.
-Original commit IDs and authors remain reachable from `main`. Historical commits
-retain their original root paths; use `git show <commit>:src/bin/day_1.rs` when
-inspecting a source commit before consolidation.
-
-The local `.migration-backup` directory is ignored by Git. It contains verified
-Git bundles, ZIP archives of the original repositories (including IDE settings,
-excluding build output), source checksums, and validation records. It is not
-included in clones. Existing GitHub repositories were not changed, and no remote
-is configured for this repository.
-
-## Build output cleanup
-
-After builds and validation finish, preserve needed reports outside `target`.
-From the verified repository root, reclaim build space with:
-
-```shell
-cargo clean --target-dir ./target
-```
-
-Each year's original license is retained alongside its solutions.
+Add at least one day and its input using the layout above. New years and days
+are picked up automatically. Run the new day, then commit the updated root
+`Cargo.lock` with your solution.
